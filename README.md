@@ -4,6 +4,8 @@ Aplikasi latihan SKD CPNS bergaya ujian CAT, berjalan di peramban tanpa server.
 **Bukan aplikasi resmi BKN atau KemenPANRB.**
 
 ## Fitur
+- Kuis kilat TWK, TIU, TKP: 5 soal, 30 detik per soal, bisa dijeda
+- 20 rangkuman materi TWK, TIU, dan TKP di halaman depan
 - 4 paket simulasi (110 soal, 100 menit) dan latihan per subtes
 - Nilai, ambang batas, pembahasan, dan riwayat nilai
 - Data peserta dan nilai hanya disimpan di peramban (localStorage)
@@ -27,4 +29,4 @@ Buka `index.html` di peramban.
 4. Tunggu beberapa menit. Alamatnya `https://USERNAME.github.io/NAMA-REPO/`.
 
 ## Kredit dan hak cipta
-Soal dan pembahasan: **Yudi Pilato**. Hak atas materi tersebut tetap pada pemiliknya.
+Soal, pembahasan, dan rangkuman materi: **Yudi Pilato**. Hak atas materi tersebut tetap pada pemiliknya.
