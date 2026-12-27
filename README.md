@@ -1,6 +1,6 @@
 # Tryout CAT SKD CPNS
 
-Aplikasi latihan SKD CPNS bergaya ujian CAT, berjalan di peramban tanpa server.
+Aplikasi latihan SKD CPNS bergaya ujian CAT, dengan login peserta yang dikelola admin (database Supabase).
 **Bukan aplikasi resmi BKN atau KemenPANRB.**
 
 ## Fitur
@@ -8,7 +8,7 @@ Aplikasi latihan SKD CPNS bergaya ujian CAT, berjalan di peramban tanpa server.
 - 20 rangkuman materi TWK, TIU, dan TKP di halaman depan
 - 4 paket simulasi (110 soal, 100 menit) dan latihan per subtes
 - Nilai, ambang batas, pembahasan, dan riwayat nilai
-- Data peserta dan nilai hanya disimpan di peramban (localStorage)
+- Login peserta dibuat admin di `admin.html`; soal tersimpan di database
 
 ## Penilaian
 | Subtes | Soal | Maksimal | Ambang umum | Bobot |
@@ -19,12 +19,17 @@ Aplikasi latihan SKD CPNS bergaya ujian CAT, berjalan di peramban tanpa server.
 
 Paket D mengulang satu soal TKP dari Paket A.
 
-## Menjalankan
-Buka `index.html` di peramban.
+## Pemasangan database (sekali saja)
+1. Buat akun dan proyek baru di supabase.com.
+2. Buka **SQL Editor**, tempel isi `database.sql`, **ganti `GantiSandiIni123`**, lalu **Run**.
+3. Buka **Project Settings → API**, salin Project URL dan kunci anon/publishable ke `config.js`.
+4. Buka `admin.html`, login sebagai `admin`, unggah `soal.json`, lalu tambahkan peserta.
+
+**Jangan unggah `soal.json` ke GitHub.** Simpan di komputer Anda.
 
 ## Publikasi dengan GitHub Pages
 1. Buat repositori baru di GitHub.
-2. Pilih **Add file → Upload files**, unggah seluruh isi folder ini, lalu **Commit changes**.
+2. Pilih **Add file → Upload files**, unggah isi folder ini kecuali `soal.json`, lalu **Commit changes**.
 3. Buka **Settings → Pages**. Pada **Source** pilih **Deploy from a branch**, lalu branch `main` dan folder `/ (root)`.
 4. Tunggu beberapa menit. Alamatnya `https://USERNAME.github.io/NAMA-REPO/`.
 

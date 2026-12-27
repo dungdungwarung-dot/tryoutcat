@@ -1,0 +1,30 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Admin Tryout CAT</title>
+<style>:root{color-scheme:light dark}body{font:15px/1.5 Arial,sans-serif;max-width:900px;margin:auto;padding:14px}input,textarea,button{font:inherit;padding:8px;margin:3px}textarea{width:100%;box-sizing:border-box}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:5px 8px;text-align:left}.s{overflow-x:auto}#msg{font-weight:700;position:sticky;top:0;background:Canvas}</style>
+<h1>Admin Tryout CAT</h1><p id="msg" aria-live="polite"></p>
+<div id="masuk"><input id="au" placeholder="Username"><input id="ap" type="password" placeholder="Kata sandi"><button id="al">Login admin</button></div>
+<div id="panel" hidden>
+<h2>Bank soal</h2><p><span id="js"></span> soal di database. Unggah soal.json: <input type="file" id="file" accept=".json"></p>
+<h2>Tambah atau ubah peserta</h2>
+<input id="no" placeholder="Nomor peserta"><input id="nm" placeholder="Nama"><input id="sd" placeholder="Kata sandi (min. 6)"><label>Berlaku s.d. <input id="tg" type="date"></label><label><input id="ak" type="checkbox" checked>Aktif</label><button id="sv">Simpan</button>
+<details><summary>Tambah banyak sekaligus</summary><textarea id="bk" rows="5" placeholder="nomor;nama;sandi (satu peserta per baris)"></textarea><button id="bs">Tambahkan</button></details>
+<h2>Daftar peserta</h2><div class="s" id="dp"></div><h2>100 nilai terakhir</h2><div class="s" id="dh"></div></div>
+<script src="config.js"></script>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tok,D;
+const run=async f=>{$('msg').textContent='Memproses…';try{await f();if($('msg').textContent==='Memproses…')$('msg').textContent='Selesai.'}catch(e){$('msg').textContent=e.message}};
+const simpan=(nomor,nama,sandi,aktif,sampai)=>rpc('admin_simpan',{p_token:tok,p_nomor:nomor,p_nama:nama,p_sandi:sandi,p_aktif:aktif,p_sampai:sampai||null});
+async function muat(){D=await rpc('admin_data',{p_token:tok});$('js').textContent=D.soal;
+$('dp').innerHTML='<table><tr><th>Nomor<th>Nama<th>Status<th>Berlaku s.d.<th>Aksi</tr>'+D.peserta.map((p,i)=>`<tr><td>${esc(p.nomor)}<td>${esc(p.nama)}<td>${p.aktif?'Aktif':'Nonaktif'}<td>${p.sampai??'-'}<td><button data-a="ubah" data-i="${i}">Ubah</button><button data-a="status" data-i="${i}">${p.aktif?'Nonaktifkan':'Aktifkan'}</button><button data-a="hapus" data-i="${i}">Hapus</button>`).join('')+'</table>';
+$('dh').innerHTML='<table><tr><th>Waktu<th>Peserta<th>Paket<th>Total<th>Hasil</tr>'+D.hasil.map(h=>`<tr><td>${new Date(h.waktu).toLocaleString('id-ID')}<td>${esc(h.nama)} (${esc(h.nomor)})<td>${esc(h.paket)}<td>${+h.total}<td>${h.lulus?'Memenuhi':'Tidak'}`).join('')+'</table>'}
+$('al').onclick=()=>run(async()=>{const d=await rpc('admin_login',{p_user:$('au').value.trim(),p_sandi:$('ap').value});if(d.error)throw Error(d.error);tok=d.token;$('masuk').hidden=true;$('panel').hidden=false;await muat()});
+$('file').onchange=e=>run(async()=>{const data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data))throw Error('File bukan daftar soal.');await rpc('admin_unggah_soal',{p_token:tok,p_data:data});await muat()});
+$('sv').onclick=()=>run(async()=>{await simpan($('no').value,$('nm').value,$('sd').value,$('ak').checked,$('tg').value);$('sd').value='';await muat()});
+$('bs').onclick=()=>run(async()=>{const ada=new Set(D.peserta.map(p=>p.nomor)),gagal=[];for(const b of $('bk').value.split('\n').filter(x=>x.trim())){const [no,nm,sd]=b.split(';').map(x=>x.trim());
+if(ada.has(no)||!sd){gagal.push(b);continue}try{await simpan(no,nm,sd,true);ada.add(no)}catch(e){gagal.push(b)}}
+$('bk').value=gagal.join('\n');await muat();if(gagal.length)$('msg').textContent=gagal.length+' baris gagal (nomor sudah ada atau format salah), tetap ada di kotak.'});
+$('dp').onclick=e=>{const b=e.target.dataset;if(!b.a)return;const p=D.peserta[b.i];
+if(b.a==='ubah'){$('no').value=p.nomor;$('nm').value=p.nama;$('tg').value=p.sampai??'';$('ak').checked=p.aktif;$('sd').value='';$('no').scrollIntoView();return}
+if(b.a==='hapus'&&!confirm('Hapus '+p.nama+' beserta nilainya?'))return;
+run(async()=>{if(b.a==='hapus')await rpc('admin_hapus',{p_token:tok,p_nomor:p.nomor});else await simpan(p.nomor,p.nama,'',!p.aktif,p.sampai);await muat()})};
+</script></html>
